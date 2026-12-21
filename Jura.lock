@@ -1,0 +1,14 @@
+# Written by Jura; do not edit by hand.
+version = 1
+
+[[package]]
+name = "github.com/chaotic-ground/amber-hcl-read"
+rev = "8a1937165d99825b9180ad8c42f3b67762ccaafc"
+requested = "main"
+checksum = "sha256:c2971f4d6e4bd6e56748a6ef7bfcfe94cd7e3e962642ca5e70576d81a6de328c"
+
+[[package]]
+name = "github.com/chaotic-ground/amber-hcl-write"
+rev = "47d7bc25c5770d5f9da3285821b85db59a82bcd5"
+requested = "main"
+checksum = "sha256:af2105056b8b793ffdd3f1d8bb845746415acbf9a044f1225022dc1bb9d91844"

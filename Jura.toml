@@ -1,0 +1,3 @@
+[dependencies]
+"github.com/chaotic-ground/amber-hcl-read" = "main"
+"github.com/chaotic-ground/amber-hcl-write" = "main"
