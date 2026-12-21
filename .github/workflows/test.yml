@@ -1,0 +1,48 @@
+---
+name: Test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions: {}
+
+# Cancel superseded runs; pushes to main are left to finish, keeping a result per merged commit.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: ${{ github.event_name != 'push' }}
+
+jobs:
+  amber:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+
+      # The Amber version lives in .tool-versions, where updatecli moves it.
+      - id: version
+        run: echo "amber=$(awk '$1 == "amber" { print $2 }' .tool-versions)" >> "$GITHUB_OUTPUT"
+
+      - uses: lens0021/setup-amber@8d238a8b042c54dc73f555fa5f25948311f5a126  # v2.3.0
+        with:
+          amber-version: ${{ steps.version.outputs.amber }}
+
+      # amber-hcl-read and amber-hcl-write come from Jura, which has no release archives yet,
+      # so it is built from its tag.
+      - name: Install Jura and the dependencies
+        run: |
+          cargo install --locked --git https://github.com/chaotic-ground/jura --tag v0.1.1
+          jura install --locked
+
+      - name: Check the README's function list matches the doc comments
+        run: scripts/docs.sh && git diff --exit-code README.md
+
+      - name: Check every Amber file compiles
+        run: git ls-files -z '*.ab' | xargs -0 -r -n1 amber check
+
+      # Each file on its own: tests/ also holds Jura's links to packages and their tests.
+      - name: Run the tests
+        run: git ls-files -z 'tests/*.ab' | xargs -0 -r -n1 amber test

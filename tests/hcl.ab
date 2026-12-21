@@ -1,0 +1,10 @@
+import { assert_eq } from "std/test"
+import { hcl_parse, hcl_get, hcl_blocks, hcl_labels, hcl_string, hcl_attribute, hcl_block } from "../hcl.ab"
+
+test "reads back a block written through the same import" {
+    const text = hcl_block("provider", ["registry.opentofu.org/hashicorp/http"], hcl_attribute("version", hcl_string("3.4.5")))
+    const index = trust hcl_parse(text)
+    const blocks = trust hcl_blocks(index, "", "provider")
+    assert_eq(trust hcl_labels(index, blocks[0]), ["registry.opentofu.org/hashicorp/http"])?
+    assert_eq(trust hcl_get(index, "{blocks[0]}.version"), "3.4.5")?
+}
